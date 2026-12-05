@@ -1,5 +1,8 @@
 # results/
 
+> Extraction records written before commit 2738528 are invalid and live in
+> [invalid_pre_flopfix/](invalid_pre_flopfix/README.md). `margins.jsonl` and `victim_cache.json` are unaffected.
+
 Written by the runners; read by `src/analysis.py` and `src/figures.py`.
 
 | File | Deliverable | Written by | Contents |
