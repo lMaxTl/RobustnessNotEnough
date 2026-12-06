@@ -198,58 +198,56 @@ over input perturbations.
 
 ---
 
-## 6. Implications for this paper
+## 6. Implications for the paper (ICMCIS draft)
 
-- **Name the foil.** "Jiang et al. (TDSC 2024) propose adversarial training as the first line of
-  defense against extraction, and a 2025 survey lists it as a prevention category; we show …".
-- **Make the axis the one Group A never measures:** robustness obtained by the thief per attacker
-  FLOP, against the defender's FLOPs to produce it.
-- **Test AMAO's claim on its own terms.** The `jbda` attack plus the `top1` defense (= hard labels)
-  already exist here. Running them on `Standard` vs robust victims reproduces AMAO's setting with
-  stronger victims.
-- **Cite DFHL-RS alongside Khaled and BEST** as prior evidence that robustness transfers.
-  DFHL-RS already makes the "AT is expensive, so robustness stealing is lucrative" argument, but
-  without a cost model.
-- **Fix two misattributions in the repo.** Both appear at `spec.md:645` and `README.md:11`; the
-  second also at `src/extract.py:220`.
-  - "Khaled & Cheriet" → **Khaled, Nicolescu & Gohring de Magalhães** (PST 2022).
-  - "Yue et al. (ICLR 2023, BEST)" → **Li, Xu, Guo, Qiu, Li & Zhang** (ICLR 2023).
-- **E4 watermark:** see §4.5.
+- **Name the assumption's source.** The "robustness-as-protection assumption" is not a straw
+  man. Cite it as published:
+  - Jiang et al. (TDSC 2024) use AT as the first line of defense against extraction;
+  - RADEP (2025) repeats the claim;
+  - a 2025 survey lists AT as a prevention category.
+- **Credit what AMAO got right.** The hardened victims' fixed agreement discount (95 → 88) matches
+  their small effect. It is not protection: it does not grow with robustness, and 88% agreement
+  remains.
+- **Contrast with Khaled et al. and BEST/DFHL-RS.**
+  - Khaled et al. found AT victims *more* extractable and robustness inherited.
+  - BEST and DFHL-RS inherit far more robustness than our copies, with more queries and
+    specialized attacks.
+  - State our claim as being about this attacker.
+- **Fix citations in the draft:**
+  - "Khaled and Cheriet" → Khaled, Nicolescu & Gohring de Magalhães (PST 2022). The same error is
+    in `spec.md:645` and `README.md:11`.
+  - BEST is Li et al.; `src/extract.py:220` still says Yue et al.
+- **Missing references flagged in the draft:**
+  - prediction poisoning → Orekondy, Schiele & Fritz, ICLR 2020;
+  - robust distillation, for the stolen-label AT route → Goldblum et al., *Adversarially Robust
+    Distillation*, AAAI 2020, and Zi et al., *Revisiting Adversarial Robustness Distillation*
+    (RSLAD), ICCV 2021.
 
-## 7. Caveat on the current results in `results/`
+## 7. Note on results (corrected)
 
-The measured τ cannot yet be compared with the papers above.
+An earlier version of this section said the students in `results/results.jsonl` on `main` had
+collapsed. That was a known bug, already fixed: FLOP counting ran an SGD step on the trained
+student before evaluation (commit 2738528 on `fix/flops-measurement-corrupts-student`). All
+extraction records on `main` predate the fix and are invalid; that branch archives them under
+`results/invalid_pre_flopfix/`.
 
-**Measured students, `results/results.jsonl`, undefended victims, `cifar100` pool unless noted:**
+The post-fix numbers are in the ICMCIS draft ("Robustness Does Not Protect Against Model
+Stealing"):
 
-| attack, budget | student clean acc. | fidelity |
-|---|---|---|
-| `random`, 200k | 0.48 | 0.50 |
-| `best`, 200k | 0.32 | 0.33 |
-| `best`, 50k | 0.15 | 0.16 |
-| `noise`, 50k | 0.101 (AA 0.098, chance level) | — |
-| `best`, 50k, `cifar10_train` pool | 0.22 | — |
+- copies agree with the seven hardened victims on 87.8–90.5% of test inputs, against 95.1% for
+  the undefended control;
+- copies keep 8–12% AutoAttack accuracy, against 60–74% for the victims;
+- output defenses lower agreement by up to 17 points.
 
-The `cifar10_train` pool is spec.md's upper bound.
+How they relate to the papers above:
 
-Against the **non-robust `Standard` victim** (94.8% clean), students reach only **7–22% clean
-accuracy** (fidelity ≈ chance) at 5k–50k queries.
-
-**Published reference points for the same kind of setup** (KnockoffNets, CIFAR-100 queries →
-CIFAR-10 victim, 50k queries):
-
-| Source | Substitute clean acc. |
-|---|---|
-| RADEP Table III | 69.37 (hard) / 73.02 (soft) |
-| DivQAT Table V (QAT victim) | ≈ 79.6 (adversary error 20.40) |
-
-The students are therefore collapsed, not merely under-trained. The cause is likely in the
-extraction/training pipeline (spec.md pitfall 1, double normalisation, is the first suspect).
-
-Until this is fixed, τ ≈ 0.1–0.2 would read as *support* for AMAO's claim that robust victims are
-hard to steal. That is the opposite of the paper's thesis, and it comes from an artifact.
-
----
+- **AMAO / RADEP.** The 95 → 88 drop is the same direction and size as their reported effect.
+  It is a one-off discount that does not grow with robustness, and it leaves the theft intact.
+- **Khaled et al.** reported the opposite on both counts: AT victims more extractable, and
+  robustness inherited.
+- **BEST and DFHL-RS** report copies with 28% and 39.5% AutoAttack accuracy against a 48% victim.
+  That is far more inheritance than 8–12%. Scope the "robustness is not stolen" claim to the
+  tested attacker.
 
 ## References (as verified above)
 
